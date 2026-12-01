@@ -71,8 +71,19 @@ declare "loki_pod_logs" {
         }
         %{ endif }
         targets    = discovery.relabel.pod_logs.output
+        %{ if process_stages != "" }
+        forward_to = [loki.process.pod_logs.receiver]
+        %{ else }
         forward_to = [loki.write.logs_default.receiver]
+        %{ endif }
     }
+    %{ if process_stages != "" }
+    loki.process "pod_logs" {
+        forward_to = [loki.write.logs_default.receiver]
+
+        ${process_stages}
+    }
+    %{ endif }
     %{ endif }
     %{ if scrape_logs_method == "file" }
     local.file_match "pod_logs" {
@@ -85,6 +96,8 @@ declare "loki_pod_logs" {
       stage.docker {}
 
       stage.cri {}
+
+      ${process_stages}
     }
 
     loki.source.file "pod_logs" {

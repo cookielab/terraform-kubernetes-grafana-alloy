@@ -32,6 +32,39 @@ module "loki_logs" {
 }
 ```
 
+### Process the log lines
+
+`loki.process_stages` adds `loki.process` stages between the source and the write to Loki.
+Use it to make labels or structured metadata from fields of the log line.
+Wrap the stages in `stage.match` to apply them to selected pods only.
+
+```hcl
+module "loki_logs" {
+  source = "./"
+  loki = {
+    url            = "http://loki-gateway.monitoring.svc.cluster.local:80/loki/api/v1/push"
+    tenant_id      = "default"
+    process_stages = <<-EOT
+      stage.match {
+        selector = "{app=\"my-app\"}"
+
+        stage.json {
+          expressions = { level = "level", logger = "logger" }
+        }
+        stage.labels {
+          values = { level = "" }
+        }
+        stage.structured_metadata {
+          values = { logger = "" }
+        }
+      }
+    EOT
+  }
+  kubernetes_namespace    = "monitoring"
+  kubernetes_cluster_name = "utils"
+}
+```
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -72,7 +105,7 @@ No resources.
 | <a name="input_kubernetes_cluster_name"></a> [kubernetes\_cluster\_name](#input\_kubernetes\_cluster\_name) | Kubernetes cluster name | `string` | n/a | yes |
 | <a name="input_kubernetes_namespace"></a> [kubernetes\_namespace](#input\_kubernetes\_namespace) | Kubernetes namespace | `string` | n/a | yes |
 | <a name="input_live_debug"></a> [live\_debug](#input\_live\_debug) | Enable live debug for the Grafana Alloy | `bool` | `false` | no |
-| <a name="input_loki"></a> [loki](#input\_loki) | Grafana Alloy scrape settings for Loki logs | <pre>object({<br/>    url                    = optional(string, "http://loki:3100")<br/>    tenant_id              = optional(string, "default")<br/>    username               = optional(string, "admin")<br/>    password               = optional(string, "admin")<br/>    scrape_pods_global     = optional(bool, true)<br/>    scrape_pods_annotation = optional(string, "loki.logs.enabled")<br/>    scrape_logs_method     = optional(string, "api")<br/>  })</pre> | `{}` | no |
+| <a name="input_loki"></a> [loki](#input\_loki) | Grafana Alloy scrape settings for Loki logs. process\_stages is a snippet of loki.process stages (stage.json, stage.labels, ...) that runs on each pod log line before the write to Loki. | <pre>object({<br/>    url                    = optional(string, "http://loki:3100")<br/>    tenant_id              = optional(string, "default")<br/>    username               = optional(string, "admin")<br/>    password               = optional(string, "admin")<br/>    scrape_pods_global     = optional(bool, true)<br/>    scrape_pods_annotation = optional(string, "loki.logs.enabled")<br/>    scrape_logs_method     = optional(string, "api")<br/>    process_stages         = optional(string, "")<br/>  })</pre> | `{}` | no |
 | <a name="input_metrics"></a> [metrics](#input\_metrics) | Grafana Alloy metrics endpoint of Prometheus-compatible receiver. NOTE: You must provide the base URL of the API. | <pre>object({<br/>    endpoint     = optional(string, "http://mimir:9090")<br/>    tenant       = optional(string, "default")<br/>    backend_type = optional(string, "mimir")<br/>    bearer_token = optional(string, null)<br/>    username     = optional(string, null)<br/>    password     = optional(string, null)<br/>  })</pre> | `{}` | no |
 | <a name="input_pod_disruption_budget"></a> [pod\_disruption\_budget](#input\_pod\_disruption\_budget) | Grafana Alloy pod disruption budget configuration | <pre>object({<br/>    enabled         = optional(bool)<br/>    min_available   = optional(number)<br/>    max_unavailable = optional(number)<br/>  })</pre> | <pre>{<br/>  "enabled": true,<br/>  "max_unavailable": null,<br/>  "min_available": 1<br/>}</pre> | no |
 | <a name="input_replicas"></a> [replicas](#input\_replicas) | Number of Grafana Alloy replicas | `number` | `1` | no |
