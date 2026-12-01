@@ -60,6 +60,7 @@ resource "kubernetes_config_map_v1" "grafana_alloy" {
             loki_remote_timeout    = var.loki.remote_timeout
             clustering_enabled     = var.clustering_enabled
             scrape_logs_method     = var.loki.scrape_logs_method
+            process_stages         = trimspace(var.loki.process_stages)
           }) : "",
         ],
       ] : []),

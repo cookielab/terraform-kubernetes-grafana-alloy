@@ -98,9 +98,10 @@ variable "loki" {
     scrape_pods_global     = optional(bool, true)
     scrape_pods_annotation = optional(string, "loki.logs.enabled")
     scrape_logs_method     = optional(string, "api")
+    process_stages         = optional(string, "")
   })
   default     = {}
-  description = "Grafana Alloy scrape settings for Loki logs"
+  description = "Grafana Alloy scrape settings for Loki logs. process_stages is a snippet of loki.process stages (stage.json, stage.labels, ...) that runs on each pod log line before the write to Loki."
 
   validation {
     condition     = contains(["file", "api"], var.loki.scrape_logs_method)
