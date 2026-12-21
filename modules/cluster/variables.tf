@@ -130,6 +130,17 @@ variable "k8s_kubelet" {
   description = "Grafana Alloy scrape timings for K8S kubelet"
 }
 
+variable "k8s_node_label_selector" {
+  type        = string
+  default     = ""
+  description = "Kubernetes label selector of the nodes that the cadvisor and kubelet scrapes read, for example \"purpose!=ci\". Empty: all nodes."
+
+  validation {
+    condition     = !can(regex("[\"\\\\]", var.k8s_node_label_selector))
+    error_message = "k8s_node_label_selector must not contain a double quote or a backslash."
+  }
+}
+
 variable "global_tolerations" {
   type = list(object({
     key               = string

@@ -18,6 +18,13 @@ declare "k8s_cadvisor" {
 
   discovery.kubernetes "cadvisor" {
     role = "node"
+%{ if node_label_selector != "" ~}
+
+    selectors {
+      role  = "node"
+      label = "${node_label_selector}"
+    }
+%{ endif ~}
   }
 
   discovery.relabel "cadvisor" {

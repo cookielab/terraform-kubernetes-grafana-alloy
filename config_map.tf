@@ -9,10 +9,12 @@ resource "kubernetes_config_map_v1" "grafana_alloy" {
       flatten(var.default_config_enabled ? [
         [
           var.integrations.k8s_cadvisor ? templatefile("${path.module}/templates/k8s_cadvisor.river.tmpl", {
-            clustering_enabled = var.clustering_enabled
+            clustering_enabled  = var.clustering_enabled
+            node_label_selector = var.k8s_node_label_selector
           }) : "",
           var.integrations.k8s_kubelet ? templatefile("${path.module}/templates/k8s_kubelet.river.tmpl", {
-            clustering_enabled = var.clustering_enabled
+            clustering_enabled  = var.clustering_enabled
+            node_label_selector = var.k8s_node_label_selector
           }) : "",
           var.integrations.k8s_mimir_rules ? file("${path.module}/templates/k8s_mimir_rules.river.tmpl") : "",
           var.integrations.k8s_pods ? templatefile("${path.module}/templates/k8s_pods.river.tmpl", {

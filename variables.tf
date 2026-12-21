@@ -36,6 +36,17 @@ variable "clustering_enabled" {
   description = "Enable Grafana Alloy clustering. The k8s_cadvisor, k8s_kubelet, k8s_pods and k8s_services scrapes and the Loki pod logs (api method) then split their targets across the replicas. Other integrations do not use clustering."
 }
 
+variable "k8s_node_label_selector" {
+  type        = string
+  default     = ""
+  description = "Kubernetes label selector of the nodes that the k8s_cadvisor and k8s_kubelet scrapes read, for example \"purpose!=ci\". Empty: all nodes."
+
+  validation {
+    condition     = !can(regex("[\"\\\\]", var.k8s_node_label_selector))
+    error_message = "k8s_node_label_selector must not contain a double quote or a backslash."
+  }
+}
+
 variable "default_config_enabled" {
   type        = bool
   default     = true
