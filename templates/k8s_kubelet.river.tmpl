@@ -18,6 +18,13 @@ declare "k8s_kubelet" {
 
   discovery.kubernetes "kubelet" {
     role = "node"
+%{ if node_label_selector != "" ~}
+
+    selectors {
+      role  = "node"
+      label = "${node_label_selector}"
+    }
+%{ endif ~}
   }
 
   discovery.relabel "kubelet" {

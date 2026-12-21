@@ -13,6 +13,7 @@ module "grafana_alloy" {
   metrics                 = var.metrics
   replicas                = var.replicas
   k8s_pods                = var.k8s_pods
+  k8s_node_label_selector = var.k8s_node_label_selector
   pod_disruption_budget   = var.pod_disruption_budget
   autoscaling             = var.autoscaling
   integrations = {
