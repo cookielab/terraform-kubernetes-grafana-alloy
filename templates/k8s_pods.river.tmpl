@@ -196,6 +196,11 @@ declare "k8s_pods" {
   }
 
   prometheus.scrape "pods" {
+%{ if clustering_enabled ~}
+    clustering {
+      enabled = true
+    }
+%{ endif ~}
     scrape_interval = argument.scrape_interval.value
     scrape_timeout  = argument.scrape_timeout.value
     honor_labels    = true
