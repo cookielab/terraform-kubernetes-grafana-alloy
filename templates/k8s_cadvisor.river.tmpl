@@ -79,6 +79,11 @@ declare "k8s_cadvisor" {
   }
 
   prometheus.scrape "cadvisor" {
+%{ if clustering_enabled ~}
+    clustering {
+      enabled = true
+    }
+%{ endif ~}
     job_name        = "kubernetes-cadvisor"
     scrape_interval = argument.scrape_interval.value
     scrape_timeout  = argument.scrape_timeout.value

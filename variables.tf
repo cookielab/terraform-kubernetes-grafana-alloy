@@ -33,7 +33,7 @@ variable "replicas" {
 variable "clustering_enabled" {
   type        = bool
   default     = false
-  description = "Enable Grafana Alloy clustering. NOTE: This is only supported for certain kinds of resources - RTFM"
+  description = "Enable Grafana Alloy clustering. The k8s_cadvisor, k8s_kubelet, k8s_pods and k8s_services scrapes and the Loki pod logs (api method) then split their targets across the replicas. Other integrations do not use clustering."
 }
 
 variable "default_config_enabled" {
